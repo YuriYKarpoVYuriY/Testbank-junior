@@ -71,11 +71,6 @@ class TestAuthUser:
 
 
 
-        #assert auth_user_response.json()["user"]["username"] == "Max1"
-        #assert auth_user_response.json()["user"]["role"] == "ROLE_USER"
-
-
-
     # Негативный сценарий авторизации созданного пользователя USER ОР-401
     def test_auth_user_invalid(self):
         # Использую pydantic модель

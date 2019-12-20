@@ -32,3 +32,10 @@ class RequestSpecs:
                 "base_url": RequestSpecs.BASE_URL
             }
         raise Exception("Failed to authorization")
+
+    @staticmethod
+    def no_auth_headers():
+        return {
+            "headers": RequestSpecs.base_headers(),
+            "base_url": RequestSpecs.BASE_URL
+        }

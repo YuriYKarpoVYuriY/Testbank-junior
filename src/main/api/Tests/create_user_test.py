@@ -1,7 +1,11 @@
 import pytest
 import requests
+
+
 from src.main.api.models.auth_login_request import AuthLoginRequest
 from src.main.api.models.create_user_request import CreateUserRequest
+from src.main.api.models.create_user_response import CreateUserResponse
+
 
 @pytest.mark.api
 class TestCreateUser:
@@ -34,8 +38,9 @@ class TestCreateUser:
         )
 
         assert create_user_response.status_code == 200
-        assert create_user_response.json().get("username") == "Max1"
-        assert create_user_response.json().get("role") == "ROLE_USER"
+        c_r_response = CreateUserResponse(**create_user_response.json())
+        assert create_user_request.username == c_r_response.username
+        assert c_r_response.role == create_user_request.role
 
 
     @pytest.mark.parametrize(

@@ -1,7 +1,7 @@
 import requests
 import pytest
 from src.main.api.models.auth_login_request import AuthLoginRequest
-
+from src.main.api.models.auth_login_response import AuthLoginResponse
 @pytest.mark.api
 class TestAuthAdmin:
     #Валидные данные
@@ -17,8 +17,12 @@ class TestAuthAdmin:
             }
         )
         assert auth_admin_response.status_code == 200
-        assert auth_admin_response.json()["user"]["username"] == "admin"
-        assert auth_admin_response.json()["user"]["role"] == "ROLE_ADMIN"
+        auth_login_response = AuthLoginResponse(**auth_admin_response.json())
+        assert auth_admin_request.username == auth_login_response.user.username
+        assert auth_login_response.user.role == "ROLE_ADMIN"
+
+        #assert auth_admin_response.json()["user"]["username"] == "admin"
+        #assert auth_admin_response.json()["user"]["role"] == "ROLE_ADMIN"
 
     # Не валидные данные логина и пароля ОР - 400
     @pytest.mark.parametrize(

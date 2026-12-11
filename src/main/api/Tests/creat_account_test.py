@@ -2,6 +2,10 @@ import requests
 import pytest
 from src.main.api.models.auth_login_request import AuthLoginRequest
 from src.main.api.models.create_user_request import CreateUserRequest
+from src.main.api.models.create_user_response import CreateUserResponse
+from src.main.api.models.auth_login_response import AuthLoginResponse
+from src.main.api.models.create_account_response import CreateAccountResponse
+
 @pytest.mark.api
 class TestCreatAccount:
     #Валидные данные авторизации админа
@@ -18,8 +22,9 @@ class TestCreatAccount:
             }
         )
         assert auth_admin_response.status_code == 200
-        assert auth_admin_response.json()["user"]["username"] == "admin"
-        assert auth_admin_response.json()["user"]["role"] == "ROLE_ADMIN"
+        auth_login_response = AuthLoginResponse(**auth_admin_response.json())
+        assert auth_admin_request.username == auth_login_response.user.username
+        assert auth_login_response.user.role == "ROLE_ADMIN"
 
 
         token_admin = auth_admin_response.json().get("token")
@@ -37,8 +42,9 @@ class TestCreatAccount:
         )
 
         assert create_user_response.status_code == 200
-        assert create_user_response.json().get("username") == "Max1"
-        assert create_user_response.json().get("role") == "ROLE_USER"
+        c_r_response = CreateUserResponse(**create_user_response.json())
+        assert create_user_request.username == c_r_response.username
+        assert c_r_response.role == create_user_request.role
 
         # Позитивный сценарий авторизации созданного пользователя USER
         auth_admin_request = AuthLoginRequest(username="Max1", password="Pas!sw05")
@@ -69,7 +75,9 @@ class TestCreatAccount:
             }
         )
         assert create_account_user_response.status_code == 201
-        assert create_account_user_response.json().get("balance") == 0
+        c_a_user_response = CreateAccountResponse(**create_account_user_response.json())
+        assert c_a_user_response.balance == 0
+        #assert create_account_user_response.json().get("balance") == 0
 
     # Негативный сценарий создания банковского счета ОР 403
     def test_create_account_invalid(self):

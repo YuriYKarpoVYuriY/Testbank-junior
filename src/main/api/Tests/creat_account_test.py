@@ -104,4 +104,3 @@ class TestCreatAccount:
             }
         )
         assert create_account_user_response.status_code == 403
-11

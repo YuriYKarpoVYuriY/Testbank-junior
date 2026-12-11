@@ -5,39 +5,24 @@ import requests
 from src.main.api.models.auth_login_request import AuthLoginRequest
 from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.models.create_user_response import CreateUserResponse
+from src.main.api.requests.create_user_requester import CreateUserRequester
+
+from src.main.api.specs.request_specs import RequestSpecs
+from src.main.api.specs.response_specs import ResponseSpecs
 
 
 @pytest.mark.api
 class TestCreateUser:
     def test_creat_user_valid(self):
-        auth_admin_request = AuthLoginRequest(username="admin", password="123456")
-
-        auth_admin_response = requests.post(
-            url="http://localhost:4111/api/auth/token/login",
-            json=auth_admin_request.model_dump(),
-            headers={
-                "accept": "*/*",
-                "Content-Type": "application/json",
-
-            }
-        )
-        assert auth_admin_response.status_code == 200
-
-        token = auth_admin_response.json().get("token")
-
         # Позитивный сценарий создания USER
         create_user_request = CreateUserRequest(username="Max1", password="Pas!sw05", role="ROLE_USER")
-        create_user_response = requests.post(
-            url="http://localhost:4111/api/admin/create",
-            json=create_user_request.model_dump(),
-            headers = {
-                "accept": "*/*",
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}"
-            }
-        )
+        create_user_response = CreateUserRequester(
+            request_spec=RequestSpecs.auth_headers(username="admin", password="123456"),
+            response_spec=ResponseSpecs.status_code_200()
+       ).post(create_user_request)
 
-        assert create_user_response.status_code == 200
+
+
         c_r_response = CreateUserResponse(**create_user_response.json())
         assert create_user_request.username == c_r_response.username
         assert c_r_response.role == create_user_request.role

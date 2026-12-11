@@ -11,5 +11,5 @@ class Requester(ABC):
         self.response_spec = response_spec
 
     @abstractmethod
-    def post (model:BaseModel):
+    def post (self,model:BaseModel):
         ...

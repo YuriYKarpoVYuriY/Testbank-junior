@@ -26,3 +26,10 @@ class ResponseSpecs:
         def confirm(response: Response):
             assert response.status_code == HTTPStatus.UNAUTHORIZED,response.text
         return confirm
+
+    @staticmethod
+    def status_code_403():
+        def confirm(response: Response):
+            assert response.status_code == HTTPStatus.FORBIDDEN, response.text
+
+        return confirm

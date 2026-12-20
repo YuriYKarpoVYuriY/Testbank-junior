@@ -1,7 +1,5 @@
 import pytest
-import requests
 
-from src.main.api.models.auth_login_request import AuthLoginRequest
 from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.requests.create_user_requester import CreateUserRequester
 

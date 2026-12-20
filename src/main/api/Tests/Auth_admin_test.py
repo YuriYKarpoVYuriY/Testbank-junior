@@ -70,10 +70,6 @@ class TestAuthAdmin:
         assert create_user_request.role == create_user_response.role
 
 
-        assert create_user_response.username == create_user_request.username
-        assert create_user_response.role == create_user_request.role
-
-
 
         #Позитивный сценарий авторизации созданного пользователя USER
         auth_user_request = AuthLoginRequest(username="Max1", password="Pas!sw05")
@@ -99,8 +95,6 @@ class TestAuthAdmin:
         assert create_user_request.username == create_user_response.username
         assert create_user_request.role == create_user_response.role
 
-        assert create_user_response.username == create_user_request.username
-        assert create_user_response.role == create_user_request.role
 
         # Негативный сценарий авторизации созданного пользователя USER ОР-401
         auth_user_request = AuthLoginRequest(username="Max1", password="Pas!sw06")

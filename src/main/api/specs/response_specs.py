@@ -33,3 +33,10 @@ class ResponseSpecs:
             assert response.status_code == HTTPStatus.FORBIDDEN, response.text
 
         return confirm
+
+    @staticmethod
+    def status_code_404():
+        def confirm(response: Response):
+            assert response.status_code == HTTPStatus.NOT_FOUND, response.text
+
+        return confirm

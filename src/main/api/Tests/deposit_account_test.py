@@ -1,5 +1,3 @@
-
-import requests
 import pytest
 
 from src.main.api.specs.request_specs import RequestSpecs

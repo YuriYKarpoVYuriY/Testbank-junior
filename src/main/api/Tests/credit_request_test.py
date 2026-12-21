@@ -1,117 +1,80 @@
-import requests
+
+
 import pytest
-from src.main.api.models.auth_login_request import AuthLoginRequest
+
+from src.main.api.specs.request_specs import RequestSpecs
+from src.main.api.specs.response_specs import ResponseSpecs
+from src.main.api.models.create_user_request import CreateUserRequest
+from src.main.api.requests.create_user_requester import CreateUserRequester
+from src.main.api.models.credit_request_request import CreditRequestRequest
+from src.main.api.requests.login_account_requester import CreateAccountRequester
+from src.main.api.requests.credit_request_requester import CreditRequestRequester
 @pytest.mark.api
 class TestCredit:
-    #Валидные данные авторизации админа
+    # Позитивная проверка получения кредита
     def test_credit_request_valid(self):
         # Использую pydantic модель
-        auth_admin_request = AuthLoginRequest(username="admin", password="123456")
-        auth_admin_response = requests.post(
-            url = "http://localhost:4111/api/auth/token/login",
-            json = auth_admin_request.model_dump(),
-            headers = {
-                "accept": "*/*",
-                "Content-Type": "application/json",
+        create_user_request = CreateUserRequest(username="Max2", password="Pas!sw05", role="ROLE_CREDIT_SECRET")
+        create_user_response = CreateUserRequester(
+            request_spec=RequestSpecs.auth_headers(username="admin", password="123456"),
+            response_spec=ResponseSpecs.status_code_200()
+        ).post(create_user_request)
 
-            }
-        )
-        assert auth_admin_response.status_code == 200
+        assert create_user_request.username == create_user_response.username
+        assert create_user_request.role == create_user_response.role
 
-        # Позитивный сценарий создания USER
-        auth_admin_response = requests.post(
-            url="http://localhost:4111/api/auth/token/login",
-            json={
-                "username": "admin",
-                "password": "123456"
-            },
-            headers={
-                "accept": "*/*",
-                "Content-Type": "application/json",
+        # Использование Requester для создания счета
+        account_response = CreateAccountRequester(
+            request_spec=RequestSpecs.auth_headers(username="Max2", password="Pas!sw05"),
+            response_spec=ResponseSpecs.status_code_201()
+        ).post()
 
-            }
-        )
-        assert auth_admin_response.status_code == 200
+        assert account_response.balance == 0
 
-        token = auth_admin_response.json().get("token")
+        id_account = account_response.id
 
-        # Позитивный сценарий создания USER
-        create_user_response = requests.post(
-            url="http://localhost:4111/api/admin/create",
-            json={
-                "username": "Max1",
-                "password": "Pas!sw05",
-                "role": "ROLE_CREDIT_SECRET"
+        # Позитивная проверка получения кредита
+        credit_request_request = CreditRequestRequest(accountId=id_account, amount=5000, termMonths=12)
+        credit_request_response = CreditRequestRequester(
+            request_spec=RequestSpecs.auth_headers(username="Max2", password="Pas!sw05"),
+            response_spec=ResponseSpecs.status_code_201()
+        ).post(credit_request_request)
 
-            },
-            headers={
-                "accept": "*/*",
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}"
-            }
-        )
+        assert credit_request_response.amount == credit_request_request.amount
+        assert credit_request_response.termMonths == credit_request_request.termMonths
 
-        assert create_user_response.status_code == 200
-        assert create_user_response.json().get("username") == "Max1"
-        assert create_user_response.json().get("role") == "ROLE_CREDIT_SECRET"
+    # Негативная проверка получения кредита ОР 403
+    def test_credit_request_invalid_403(self):
+        # Использую pydantic модель
+        create_user_request = CreateUserRequest(username="Max2", password="Pas!sw05", role="ROLE_CREDIT_SECRET")
+        create_user_response = CreateUserRequester(
+            request_spec=RequestSpecs.auth_headers(username="admin", password="123456"),
+            response_spec=ResponseSpecs.status_code_200()
+        ).post(create_user_request)
 
-        #Позитивный сценарий авторизации созданного пользователя USER
-        auth_user_response = requests.post(
-            url = "http://localhost:4111/api/auth/token/login",
-            json = {
-                "username": "Max1",
-                "password": "Pas!sw05"
-            },
-            headers = {
-                "accept": "*/*",
-                "Content-Type": "application/json",
+        assert create_user_request.username == create_user_response.username
+        assert create_user_request.role == create_user_response.role
 
-            }
-        )
-        assert auth_user_response.status_code == 200
-        token_user = auth_user_response.json().get("token")
+        # Использование Requester для создания счета
+        account_response = CreateAccountRequester(
+            request_spec=RequestSpecs.auth_headers(username="Max2", password="Pas!sw05"),
+            response_spec=ResponseSpecs.status_code_201()
+        ).post()
 
-        # Позитивный сценарий создания банковского счета
-        create_account_response = requests.post(
-            url="http://localhost:4111/api/account/create",
-            headers={
-                "accept": "*/*",
-                "Authorization": f"Bearer {token_user}"
-            }
-        )
-        assert create_account_response.status_code == 201
-        id = create_account_response.json().get("id")
+        assert account_response.balance == 0
 
-        # Позитивный сценарий получения кредита
-        credit_response = requests.post(
-            url="http://localhost:4111/api/credit/request",
-            json={
-                "accountId": id,
-                "amount": 5000,
-                "termMonths": 12
-            },
-            headers={
-                "accept": "*/*",
-                "Authorization": f"Bearer {token_user}",
-                "Content-Type": "application/json"
-            }
-        )
-        assert credit_response.status_code == 201
-        assert credit_response.json().get("amount") == 5000
-        assert credit_response.json().get("termMonths") == 12
+        id_account = account_response.id
 
-        # Негативный сценарий получения 2го кредита
-        credit_response_2 = requests.post(
-            url="http://localhost:4111/api/credit/request",
-            json={
-                "accountId": id,
-                "amount": 5000,
-                "termMonths": 12
-            },
-            headers={
-                "accept": "*/*",
-                "Authorization": f"Bearer {token_user}",
-                "Content-Type": "application/json"
-            }
-        )
-        assert credit_response_2.status_code == 404
+        # Проверка получения кредита
+        credit_request_request = CreditRequestRequest(accountId=id_account, amount=5000, termMonths=12)
+        CreditRequestRequester(
+            request_spec=RequestSpecs.auth_headers(username="Max2", password="Pas!sw05"),
+            response_spec=ResponseSpecs.status_code_201()
+        ).post(credit_request_request)
+
+        # Проверка получения второго кредита
+        credit_request_request = CreditRequestRequest(accountId=id_account, amount=5000, termMonths=12)
+        CreditRequestRequester(
+            request_spec=RequestSpecs.auth_headers(username="Max2", password="Pas!sw05"),
+            response_spec=ResponseSpecs.status_code_404()
+        ).post(credit_request_request)

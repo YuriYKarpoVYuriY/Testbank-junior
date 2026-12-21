@@ -40,3 +40,10 @@ class ResponseSpecs:
             assert response.status_code == HTTPStatus.NOT_FOUND, response.text
 
         return confirm
+
+    @staticmethod
+    def status_code_422():
+        def confirm(response: Response):
+            assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, response.text
+
+        return confirm

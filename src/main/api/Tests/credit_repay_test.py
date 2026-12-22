@@ -91,9 +91,9 @@ class TestRepayCredit:
 
         credit_id = credit_request_response.creditId  # получение Id кредита
 
-        # Позитивная проверка погашения кредита
+        # Негативная проверка погашения кредита (недостатчно средств)
         credit_repay_request = CreditRepayRequest(creditId=credit_id,accountId=id_account, amount=4000)
-        credit_repay_response = CreditRepayRequester(
+        CreditRepayRequester(
             request_spec=RequestSpecs.auth_headers(username="Max2", password="Pas!sw05"),
             response_spec=ResponseSpecs.status_code_422()
         ).post(credit_repay_request)

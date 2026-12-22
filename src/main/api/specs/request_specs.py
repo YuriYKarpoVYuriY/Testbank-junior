@@ -1,7 +1,5 @@
 
 import requests
-
-from src.main.api.configs.config import Config
 from src.main.api.models.auth_login_request import AuthLoginRequest
 from src.main.api.models.auth_login_response import AuthLoginResponse
 
@@ -28,15 +26,9 @@ class RequestSpecs:
             headers = RequestSpecs.base_headers()
             headers["Authorization"] = f"Bearer {token}"
 
-            return {
-                "headers": headers,
-                "base_url": Config.fetch("backendUrl")
-            }
+            return headers
         raise Exception("Failed to authorization")
 
     @staticmethod
     def no_auth_headers():
-        return {
-            "headers": RequestSpecs.base_headers(),
-            "base_url": Config.fetch("backendUrl")
-        }
+        return RequestSpecs.base_headers()

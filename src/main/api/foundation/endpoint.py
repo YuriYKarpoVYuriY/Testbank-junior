@@ -1,5 +1,8 @@
 from dataclasses import dataclass
 from typing import Optional, Type
+
+from src.main.api.models.auth_login_request import AuthLoginRequest
+from src.main.api.models.auth_login_response import AuthLoginResponse
 from src.main.api.models.base_model import BaseModel
 from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.models.create_user_response import CreateUserResponse
@@ -22,4 +25,9 @@ class Endpoint(Enum):
         url='/admin/users',
         request_model=None,
         response_model=None
+    )
+    USER_LOGIN = EndpointConfiguration(
+        url='/auth/token/login',
+        request_model=AuthLoginRequest,
+        response_model=AuthLoginResponse
     )

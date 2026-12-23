@@ -1,6 +1,7 @@
 from src.main.api.foundation.endpoint import Endpoint
 from src.main.api.foundation.requesters.crud_requester import CrudRequester
 from src.main.api.foundation.requesters.validate_crud_requester import ValidateCrudRequester
+from src.main.api.models.auth_login_request import AuthLoginRequest
 from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.specs.request_specs import RequestSpecs
 from src.main.api.specs.response_specs import ResponseSpecs
@@ -32,7 +33,37 @@ class AdminSteps(BaseSteps):
             ResponseSpecs.status_code_401()
         ).post(create_user_request)
 
+#_______________________________________________________________________________________________________________
+#_______________________________________________________________________________________________________________
 
+    def login_user(self, auth_login_request: AuthLoginRequest):
+        response = ValidateCrudRequester(
+            RequestSpecs.no_auth_headers(),
+            Endpoint.USER_LOGIN,
+            ResponseSpecs.status_code_200()
+        ).post(auth_login_request)
+
+        return response
+
+    def login_user_invalid_400(self, auth_login_request: AuthLoginRequest):
+        CrudRequester(
+            RequestSpecs.no_auth_headers(),
+            Endpoint.USER_LOGIN,
+            ResponseSpecs.status_code_400()
+        ).post(auth_login_request)
+
+    def login_user_invalid_401(self, auth_login_request: AuthLoginRequest):
+        CrudRequester(
+            RequestSpecs.no_auth_headers(),
+            Endpoint.USER_LOGIN,
+            ResponseSpecs.status_code_401()
+        ).post(auth_login_request)
+
+
+
+
+# _______________________________________________________________________________________________________________
+# _______________________________________________________________________________________________________________
     def delete_user(self, user_id: int):
         CrudRequester(
             RequestSpecs.auth_headers(username="admin", password="123456"),

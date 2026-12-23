@@ -1,86 +1,16 @@
-import requests
+
 import pytest
 
-from src.main.api.models.create_account_response import CreateAccountResponse
-from src.main.api.specs.request_specs import RequestSpecs
-from src.main.api.specs.response_specs import ResponseSpecs
-from src.main.api.models.auth_login_request import AuthLoginRequest
-from src.main.api.models.create_user_request import CreateUserRequest
-from src.main.api.requests.create_user_requester import CreateUserRequester
-from src.main.api.requests.login_user_requester import LoginUserRequester
-from src.main.api.requests.login_account_requester import CreateAccountRequester
 @pytest.mark.api
 class TestCreatAccount:
     #Валидные данные авторизации админа
-    def test_create_account_valid(self):
+    def test_create_account_valid(self, api_manager, create_user_request):
         # Использую pydantic модель
-        create_user_request = CreateUserRequest(username="Max1", password="Pas!sw05", role="ROLE_USER")
-        create_user_response = CreateUserRequester(
-            request_spec=RequestSpecs.auth_headers(username="admin", password="123456"),
-            response_spec=ResponseSpecs.status_code_200()
-        ).post(create_user_request)
+        response = api_manager.user_steps.create_account(create_user_request)
 
-        assert create_user_request.username == create_user_response.username
-        assert create_user_request.role == create_user_response.role
+        assert response.balance == 0
 
+        # Негативный cценарий создания счета ОР 403
         # Использование Requester для создания счета
-        account_response = CreateAccountRequester(
-            request_spec=RequestSpecs.auth_headers(username="Max1", password="Pas!sw05"),
-            response_spec=ResponseSpecs.status_code_201()
-        ).post()
-
-        assert account_response.balance == 0
-
-        # Негативный ценарий создания счета ОР 403
-        # Использование Requester для создания счета
-    def test_create_account_invalid_403(self):
-        CreateAccountRequester(
-            request_spec=RequestSpecs.auth_headers(username="admin", password="123456"),
-            response_spec=ResponseSpecs.status_code_403()
-        ).post()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    def test_create_account_invalid_403(self, api_manager):
+        api_manager.user_steps.create_account_invalid_403()

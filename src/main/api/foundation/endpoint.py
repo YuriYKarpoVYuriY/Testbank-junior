@@ -4,6 +4,7 @@ from typing import Optional, Type
 from src.main.api.models.auth_login_request import AuthLoginRequest
 from src.main.api.models.auth_login_response import AuthLoginResponse
 from src.main.api.models.base_model import BaseModel
+from src.main.api.models.create_account_response import CreateAccountResponse
 from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.models.create_user_response import CreateUserResponse
 from enum import Enum
@@ -30,4 +31,10 @@ class Endpoint(Enum):
         url='/auth/token/login',
         request_model=AuthLoginRequest,
         response_model=AuthLoginResponse
+    )
+
+    CREATE_ACCOUNT = EndpointConfiguration(
+        url='/account/create',
+        request_model=None,
+        response_model=CreateAccountResponse
     )

@@ -9,7 +9,7 @@ from src.main.api.configs.config import Config
 
 
 class CrudRequester(HttpRequester):
-    def post(self, model: Optional[BaseModel]) -> Response:
+    def post(self, model: Optional[BaseModel] = None) -> Response:
         body = model.model_dump() if model is not None else ""
 
         response = requests.post(

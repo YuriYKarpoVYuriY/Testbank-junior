@@ -1,8 +1,6 @@
 import pytest
 from src.main.api.models.create_user_request import CreateUserRequest
-from src.main.api.requests.create_user_requester import CreateUserRequester
-from src.main.api.specs.request_specs import RequestSpecs
-from src.main.api.specs.response_specs import ResponseSpecs
+
 
 
 @pytest.mark.api
@@ -41,7 +39,7 @@ class TestCreateUser:
 
 
     # Негативная проверка создания пользователя - отсутствие токена ОР 401
-    def test_creat_user_invalid_token(self, api_manager):
+    def test_creat_user_invalid_token_401(self, api_manager):
         create_user_request = CreateUserRequest(username="Max1", password="Pas!sw05", role="ROLE_USER")
         api_manager.admin_steps.create_user_invalid_401(create_user_request)
 

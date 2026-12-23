@@ -1,3 +1,5 @@
 from src.main.api.fixtures.api_fixture import *
 from src.main.api.fixtures.object_fixture import *
 from src.main.api.fixtures.user_fixture import *
+from src.main.api.fixtures.deposit_account_invalid_request_401 import *
+from src.main.api.fixtures.deposit_account_request import *

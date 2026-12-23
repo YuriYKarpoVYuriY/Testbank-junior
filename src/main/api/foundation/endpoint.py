@@ -9,6 +9,9 @@ from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.models.create_user_response import CreateUserResponse
 from enum import Enum
 
+from src.main.api.models.deposit_account_request import DepositAccountRequest
+from src.main.api.models.deposit_account_response import DepositAccountResponse
+
 
 @dataclass
 class EndpointConfiguration:
@@ -37,4 +40,10 @@ class Endpoint(Enum):
         url='/account/create',
         request_model=None,
         response_model=CreateAccountResponse
+    )
+
+    DEPOSIT_ACCOUNT = EndpointConfiguration(
+        url='/account/deposit',
+        request_model=DepositAccountRequest,
+        response_model=DepositAccountResponse
     )

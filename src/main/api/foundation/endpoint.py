@@ -11,6 +11,8 @@ from enum import Enum
 
 from src.main.api.models.deposit_account_request import DepositAccountRequest
 from src.main.api.models.deposit_account_response import DepositAccountResponse
+from src.main.api.models.transfer_account_request import TransferAccountRequest
+from src.main.api.models.transfer_account_response import TransferAccountResponse
 
 
 @dataclass
@@ -46,4 +48,10 @@ class Endpoint(Enum):
         url='/account/deposit',
         request_model=DepositAccountRequest,
         response_model=DepositAccountResponse
+    )
+
+    TRANSFER_ACCOUNT = EndpointConfiguration(
+        url='/account/transfer',
+        request_model=TransferAccountRequest,
+        response_model=TransferAccountResponse
     )

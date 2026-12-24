@@ -11,7 +11,7 @@ class TestDepositAccount:
 
         assert response.balance == deposit_account_req.amount
 
-#Негативный сценарий status code - 401
+    # Негативный сценарий status code - 401
 
     def test_deposit_account_invalid_401(self,deposit_account_invalid_request_401, api_manager: ApiManager):
         deposit_account_req = deposit_account_invalid_request_401

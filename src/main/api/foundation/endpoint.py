@@ -9,6 +9,8 @@ from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.models.create_user_response import CreateUserResponse
 from enum import Enum
 
+from src.main.api.models.credit_request_request import CreditRequestRequest
+from src.main.api.models.credit_request_response import CreditRequestResponse
 from src.main.api.models.deposit_account_request import DepositAccountRequest
 from src.main.api.models.deposit_account_response import DepositAccountResponse
 from src.main.api.models.transfer_account_request import TransferAccountRequest
@@ -54,4 +56,10 @@ class Endpoint(Enum):
         url='/account/transfer',
         request_model=TransferAccountRequest,
         response_model=TransferAccountResponse
+    )
+
+    CREDIT_REQUEST = EndpointConfiguration(
+        url='/credit/request',
+        request_model=CreditRequestRequest,
+        response_model=CreditRequestResponse
     )
